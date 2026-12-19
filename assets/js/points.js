@@ -602,6 +602,8 @@
 					'<td class="tbtp-muted">Once a day per activity; first time earns full points</td></tr>' +
 				'<tr><td>First activity of the day</td><td class="tbtp-inline">' + numInput( 'day', r.day, 'First activity of the day bonus' ) + ' points' + errSlot( 'day' ) + '</td>' +
 					'<td class="tbtp-muted">Rewards coming back every day</td></tr>' +
+				'<tr><td>Swipe minimum deck size</td><td class="tbtp-inline">' + numInput( 'swipe_min', r.swipe_min, 'Minimum cards' ).replace( 'min="0" max="1000"', 'min="1" max="100"' ) + ' cards' + errSlot( 'swipe_min' ) + '</td><td class="tbtp-muted">Smaller decks still appear in Results.</td></tr>' +
+				'<tr><td>Swipe mastery</td><td class="tbtp-inline">' + numInput( 'swipe_mastery', r.swipe_mastery, 'Mastery bonus' ) + ' points' + errSlot( 'swipe_mastery' ) + '</td><td class="tbtp-muted">First rewarded Categories attempt only, when all cards are correct, including after revision.</td></tr>' +
 				'<tr><td>Daily limit</td><td class="tbtp-inline">' + numInput( 'daily_cap', r.daily_cap, 'Daily limit' ) + ' points a day' + errSlot( 'daily_cap' ) + '</td>' +
 					'<td class="tbtp-muted">Your own awards don\'t count towards it</td></tr>' +
 				'<tr><td>Points start on</td><td><input class="tbtp-inp tbtp-inp--date" type="date" name="start" value="' + esc( r.start ) + '" aria-label="Start date">' + errSlot( 'start' ) + '</td>' +
