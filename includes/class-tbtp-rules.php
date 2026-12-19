@@ -18,6 +18,8 @@ class TBTP_Rules {
 	const RANGES = array(
 		'unknown'   => array( 0, 1000 ),
 		'bonus'     => array( 0, 1000 ),
+		'swipe_min' => array( 1, 100 ),
+		'swipe_mastery' => array( 0, 1000 ),
 		'bonus_at'  => array( 1, 100 ),
 		'repeat'    => array( 0, 1000 ),
 		'day'       => array( 0, 1000 ),
@@ -79,6 +81,8 @@ class TBTP_Rules {
 			),
 			'unknown'   => 5,
 			'bonus'     => 5,
+			'swipe_min' => 8,
+			'swipe_mastery' => 2,
 			'bonus_at'  => 80,
 			'repeat'    => 1,
 			'day'       => 2,
