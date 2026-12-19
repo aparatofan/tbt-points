@@ -21,7 +21,7 @@ defined( 'ABSPATH' ) || exit;
 class TBTP_DB {
 
 	/** Kinds that count as earned work: the daily cap and "earned" totals. */
-	const EARNED_KINDS = array( 'earn', 'repeat', 'day' );
+	const EARNED_KINDS = array( 'earn', 'repeat', 'day', 'mastery' );
 
 	/** Per-request answer to "does the table exist?". */
 	private static $exists = null;
@@ -373,5 +373,14 @@ class TBTP_DB {
 	 */
 	private static function clip( $value, $limit ) {
 		return function_exists( 'mb_substr' ) ? mb_substr( $value, 0, $limit ) : substr( $value, 0, $limit );
+	}
+
+	public static function first_swipe_credit( $id, $user, $slug ) {
+		global $wpdb;
+		$table = self::table();
+		return (bool) $wpdb->get_var( $wpdb->prepare(
+			"SELECT 1 FROM {$table} WHERE activity_id = %d AND kind = 'earn' AND user_id = %d AND tool = 'swipe' AND object_ref = %s LIMIT 1",
+			$id, $user, $slug
+		) );
 	}
 }
