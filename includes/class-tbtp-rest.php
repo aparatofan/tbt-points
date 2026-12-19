@@ -367,6 +367,9 @@ class TBTP_Rest {
 						$title = $label;
 					}
 					break;
+				case 'mastery':
+					$label = __( 'Swipe mastery', 'tbt-points' );
+					break;
 				case 'day':
 					$label = __( 'Bonus', 'tbt-points' );
 					$title = __( 'First activity today', 'tbt-points' );
