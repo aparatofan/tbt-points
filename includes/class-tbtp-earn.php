@@ -21,6 +21,7 @@ defined( 'ABSPATH' ) || exit;
 class TBTP_Earn {
 
 	public static function register() {
+		add_action( 'tbts_categories_mastered', array( __CLASS__, 'mastery' ), 10, 5 );
 		add_action( 'tbt_notes_activity_recorded', array( __CLASS__, 'on_recorded' ), 10, 2 );
 	}
 
@@ -147,6 +148,11 @@ class TBTP_Earn {
 		$tz    = wp_timezone();
 		$day   = $e['created']->setTimezone( $tz )->format( 'Y-m-d' );
 		$rules = TBTP_Rules::get();
+		if ( 'swipe' === $tool && is_callable( array( 'TBTS_Attempts', 'verified_size' ) ) ) {
+			// A browser-supplied score_max cannot establish eligibility.
+			$total = TBTS_Attempts::verified_size( $user_id, $ref );
+			if ( $direct || $total < max( 1, $rules['swipe_min'] ) ) return 0;
+		}
 		if ( '' === $rules['start'] || $day < $rules['start'] ) {
 			return 0;
 		}
@@ -244,5 +250,31 @@ class TBTP_Earn {
 			return null;
 		}
 		return (int) $value;
+	}
+
+	/** Only the original earning attempt can earn mastery, including a perfect pass.
+	 * The ledger's unique activity/kind key makes duplicate notifications harmless.
+	 */
+	public static function mastery( $id, $user_id, $slug, $title, $total ) {
+		if ( ! TBTP_Access::notes_ready() || TBT_Notes_Capabilities::user_can_manage( $user_id ) ||
+			! TBTP_DB::table_exists() || ! TBTP_DB::first_swipe_credit( $id, $user_id, $slug ) ) {
+			return;
+		}
+		$rules = TBTP_Rules::get();
+		$tz = wp_timezone();
+		$now = new DateTimeImmutable( 'now', new DateTimeZone( 'UTC' ) );
+		$day = $now->setTimezone( $tz )->format( 'Y-m-d' );
+		if ( $total < $rules['swipe_min'] || '' === $rules['start'] || $day < $rules['start'] ) return;
+		list( $from, $to ) = TBTP_Rules::day_bounds( $day, $tz );
+		$room = $rules['daily_cap'] - TBTP_DB::sum_between( $user_id, TBTP_DB::EARNED_KINDS, $from, $to );
+		$points = min( $room, $rules['swipe_mastery'] );
+		if ( $points > 0 ) {
+			TBTP_DB::insert( array(
+				'user_id' => $user_id, 'activity_id' => $id, 'kind' => 'mastery',
+				'tool' => 'swipe', 'object_ref' => $slug, 'title' => $title,
+				'points' => $points, 'detail' => 'All cards answered correctly',
+				'created_at' => $now->format( 'Y-m-d H:i:s' ),
+			) );
+		}
 	}
 }
