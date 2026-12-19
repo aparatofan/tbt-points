@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       TBT Points
  * Description:       Students earn points for the work they finish on The Blue Tree. Listens to the TBT Notes activity log.
- * Version:           0.1.6-dev.1
+ * Version:           0.1.6-dev.2
  * Requires at least: 6.0
  * Requires PHP:      8.0
  * Author:            The Blue Tree
@@ -11,7 +11,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'TBTP_VERSION', '0.1.6-dev.1' );
+define( 'TBTP_VERSION', '0.1.6-dev.2' );
 define( 'TBTP_DB_VERSION', '1' );
 define( 'TBTP_FILE', __FILE__ );
 define( 'TBTP_DIR', plugin_dir_path( __FILE__ ) );
@@ -107,3 +107,20 @@ add_action(
 		new TBTP_Pages();
 	}
 );
+
+/** Return only confirmed ledger entries for the current student's activity. */
+function tbtp_swipe_receipt( $activity_id, $user_id ) {
+	global $wpdb;
+	if ( ! $activity_id || ! $user_id || (int) $user_id !== get_current_user_id() || ! TBTP_DB::table_exists() ) return null;
+	$table = TBTP_DB::table();
+	$rows = $wpdb->get_results( $wpdb->prepare(
+		"SELECT kind, points FROM {$table} WHERE activity_id = %d AND user_id = %d ORDER BY id",
+		$activity_id, $user_id
+	) );
+	$credits = array();
+	foreach ( (array) $rows as $row ) {
+		if ( in_array( $row->kind, TBTP_DB::EARNED_KINDS, true ) ) $credits[ $row->kind ] = (int) $row->points;
+	}
+	$rules = TBTP_Rules::get();
+	return array( 'credits' => $credits, 'minimum' => (int) $rules['swipe_min'] );
+}
